@@ -17,7 +17,7 @@ function Navbar() {
       case '/documents': return 'Manage Documents';
       case '/summaries': return 'Summary Generator';
       case '/role-management': return 'Manager Users';
-      case '/profile': return 'Edit Profile';
+      case '/profile': return 'Settings';
       default: return 'OnboardAI';
     }
   };
@@ -43,7 +43,7 @@ function Navbar() {
             <Link to="/summaries" onClick={() => setIsDropdownOpen(false)}>Summary Generator</Link>
             <Link to="/documents" onClick={() => setIsDropdownOpen(false)}>Manage Documents</Link>
             <Link to="/role-management" onClick={() => setIsDropdownOpen(false)}>Manage Users</Link>
-            <Link to="/profile" onClick={() => setIsDropdownOpen(false)}>Edit Profile</Link>
+            <Link to="/profile" onClick={() => setIsDropdownOpen(false)}>Settings</Link>
           </div>
         )}
       </div>
