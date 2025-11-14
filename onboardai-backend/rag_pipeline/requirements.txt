@@ -1,0 +1,26 @@
+# Core
+python-dotenv
+flask
+requests
+
+# PDF loading and text splitting
+langchain
+langchain-community
+pypdf
+tiktoken
+langchain-huggingface
+langchain-core
+langchain-classic
+langchain-text-splitters
+
+# Vector stores
+faiss-cpu
+chromadb
+sentence-transformers
+
+# LLMs
+transformers
+torch
+
+# Scraping / parsing
+beautifulsoup4

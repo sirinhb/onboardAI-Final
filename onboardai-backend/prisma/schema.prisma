@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+    id Int @id @default(autoincrement())
+    email String @unique
+    passwordHash String
+    role UserRole
+    name String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    uploadedDocuments Document[]
+    chatHistory ChatHistory[]
+
+    @@map ("users")
+}
+
+enum UserRole{
+  PROJECT_LEAD
+  NEW_HIRE
+  MANAGER
+  PRODUCT_OWNER
+}
+
+model Document{
+  id Int @id @default(autoincrement())
+  fileName String
+  originalName String
+  filePath String
+  fileSize BigInt
+  mimeType String?
+  contentText String?
+  isProcessed Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  uploadedBy User @relation(fields: [uploadedById], references: [id])
+  uploadedById Int
+  
+  roles UserRole[]
+
+  @@map("documents")
+}
+
+model ChatHistory{
+  id Int @id @default(autoincrement())
+  question String
+  answer String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  userId Int 
+
+  @@map("chat_history")
+}
+
