@@ -1,0 +1,56 @@
+import { createAUser, getUsers, deleteAUser, changePassword } from "../services/userService.js";
+
+export async function createUserHandler(req, res, next){
+    try{
+        const { email, password, firstName, lastName, role } = req.body;
+        const newUser= await createAUser(email, password, firstName, lastName, role);
+        res.status(201).json({
+            message: 'User created succesfully',
+            user: newUser.user,
+            tempPassword: newUser.tempPassword
+        });
+    } catch (error){
+        next(error);
+    }
+}
+
+export async function getUsersHandler(req, res, next){
+    try{
+        const users = await getUsers();
+        res.status(200).json({users});
+    }catch(error){
+        next(error);
+    }
+}
+
+export async function deleteUserHandler(req, res, next){
+    try{
+        const id = parseInt(req.params.id);
+        await deleteAUser(id);
+        res.status(200).json({message: 'User deleted succesfully'});
+    } catch (error){
+        next(error);
+    }
+}
+
+export async function changePasswordHandler(req, res, next) {
+    try {
+        const { currentPassword, newPassword } = req.body;
+        const userId = req.user.id;
+
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({ 
+                error: 'Current password and new password are required' 
+            });
+        }
+
+        const updatedUser = await changePassword(userId, currentPassword, newPassword);
+        
+        res.status(200).json({
+            message: 'Password changed successfully',
+            user: updatedUser
+        });
+    } catch (error) {
+        next(error);
+    }
+}

@@ -103,6 +103,11 @@ function Documents() {
     }
   };
 
+  const handleViewDocument = (doc) => {
+    const fileUrl = `http://localhost:8080/uploads/${doc.fileName}`;
+    window.open(fileUrl, '_blank');
+  };
+
   const handleDragOver = (event) => {
     event.preventDefault();
   };
@@ -185,7 +190,12 @@ function Documents() {
                   </td>
                   <td>{new Date(doc.createdAt).toLocaleDateString()}</td>
                   <td>
-                    <button className="action-btn view-btn">View</button>
+                    <button 
+                      className="action-btn view-btn"
+                      onClick={() => handleViewDocument(doc)}
+                    >
+                      View
+                    </button>
                     <button 
                       className="action-btn edit-btn"
                       onClick={() => handleEditRoles(doc)}
