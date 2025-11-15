@@ -1,4 +1,4 @@
-import { createUser, findUserByEmail, findAllUsers, deleteUser, findUserById, updateUserPassword } from "../repositories/userRepo.js";
+import { createUser, findUserByEmail, findAllUsers, deleteUser, findUserById, updateUserPassword, updateUser } from "../repositories/userRepo.js";
 import bcrypt from 'bcryptjs';
 
 export async function createAUser(email, password, firstName, lastName, role){
@@ -61,6 +61,17 @@ export async function changePassword(userId, currentPassword, newPassword) {
     const updatedUser = await updateUserPassword(userId, newPasswordHash);
     
     return updatedUser;
+}
+
+export async function updateUserRole(userId, role) {
+    const user = await findUserById(userId);
+    if (!user) {
+        const error = new Error('User not found');
+        error.status = 404;
+        throw error;
+    }
+    
+    return await updateUser(userId, { role });
 }
 
 function generateTemporaryPassword(){

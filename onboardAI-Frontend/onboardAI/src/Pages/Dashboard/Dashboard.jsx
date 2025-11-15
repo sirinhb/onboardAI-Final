@@ -1,6 +1,4 @@
-import React, { useState } from "react";
-import Logo from "../../components/Logo";
-import Title from "../../components/Title";
+import { useState } from "react";
 import ChatBotButton from "../../components/ChatBotButton";
 import SummaryGeneratorButton from "../../components/SummaryGeneratorButton";
 import ChatBot from "../../components/ChatBot";

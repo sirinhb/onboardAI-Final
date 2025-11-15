@@ -91,6 +91,30 @@ class ApiService {
       body: JSON.stringify({ currentPassword, newPassword }),
     });
   }
+
+  async getUsers() {
+    return this.request('/api/users');
+  }
+
+  async createUser(userData) {
+    return this.request('/api/users', {
+      method: 'POST',
+      body: JSON.stringify(userData),
+    });
+  }
+
+  async deleteUser(userId) {
+    return this.request(`/api/users/${userId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async updateUserRole(userId, role) {
+    return this.request(`/api/users/${userId}/role`, {
+      method: 'PUT',
+      body: JSON.stringify({ role }),
+    });
+  }
 }
 
 export default new ApiService();

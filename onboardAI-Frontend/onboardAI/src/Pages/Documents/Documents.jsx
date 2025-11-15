@@ -121,6 +121,13 @@ function Documents() {
     }
   };
 
+  // Filter documents based on search term
+  const filteredDocuments = documents.filter(doc => {
+    const searchLower = searchTerm.toLowerCase();
+    const fileName = (doc.originalName || doc.fileName).toLowerCase();
+    return fileName.includes(searchLower);
+  });
+
   return (
     <div className="documents-page">
       <div className="page-header">
@@ -173,8 +180,13 @@ function Documents() {
               </tr>
             </thead>
             <tbody>
-              {documents.map(doc => (
-                <tr key={doc.id}>
+              {filteredDocuments.length === 0 && searchTerm ? (
+                <tr><td colSpan="4">No documents found matching "{searchTerm}"</td></tr>
+              ) : filteredDocuments.length === 0 ? (
+                <tr><td colSpan="4">No documents yet...</td></tr>
+              ) : (
+                filteredDocuments.map(doc => (
+                  <tr key={doc.id}>
                   <td>
                     <div className="file-info">
                       <span className="file-icon">📄</span>
@@ -210,7 +222,8 @@ function Documents() {
                     </button>
                   </td>
                 </tr>
-              ))}
+                ))
+              )}
             </tbody>
           </table>
         </div>

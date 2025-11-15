@@ -3,13 +3,10 @@ import { useState } from "react";
 import "./Navbar.css";
 import logoImg from "./assets/logo.png";
 
-const OnboardAILogo = () => (
-  <img src={logoImg} alt="OnboardAI" className="navbar-logo-img" />
-);
-
 function Navbar() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const location = useLocation();
+  const isProjectLead = JSON.parse(localStorage.getItem('user') || '{}').role === 'PROJECT_LEAD';
   
   const getPageTitle = () => {
     switch(location.pathname) {
@@ -26,7 +23,7 @@ function Navbar() {
     <nav className="navbar">
       <div className="navbar-logo">
         <Link to="/">
-          <OnboardAILogo />
+          <img src={logoImg} alt="OnboardAI" className="navbar-logo-img" />
         </Link>
       </div>
       <div className="navbar-title">{getPageTitle()}</div>
@@ -41,8 +38,8 @@ function Navbar() {
           <div className="dropdown-menu">
             <Link to="/" onClick={() => setIsDropdownOpen(false)}>Dashboard</Link>
             <Link to="/summaries" onClick={() => setIsDropdownOpen(false)}>Summary Generator</Link>
-            <Link to="/documents" onClick={() => setIsDropdownOpen(false)}>Manage Documents</Link>
-            <Link to="/role-management" onClick={() => setIsDropdownOpen(false)}>Manage Users</Link>
+            {isProjectLead && <Link to="/documents" onClick={() => setIsDropdownOpen(false)}>Manage Documents</Link>}
+            {isProjectLead && <Link to="/role-management" onClick={() => setIsDropdownOpen(false)}>Manage Users</Link>}
             <Link to="/profile" onClick={() => setIsDropdownOpen(false)}>Settings</Link>
           </div>
         )}

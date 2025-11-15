@@ -8,6 +8,7 @@ import Login from "./Pages/Login/Login.jsx";
 import Profile from "./Pages/Profile/Profile.jsx";
 import RoleManagement from "./Pages/RoleManagement/RoleManagement.jsx";
 import Summaries from "./Pages/Summaries/Summaries.jsx";
+import ProtectedRoute from "./Components/ProtectedRoute.jsx";
 import apiService from "./services/api.js";
 
 function AppContent() {
@@ -62,9 +63,17 @@ function AppContent() {
         <Routes>
           <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} />
           <Route path="/" element={<Dashboard />} />
-          <Route path="/documents" element={<Documents />} />
+          <Route path="/documents" element={
+            <ProtectedRoute requiredRole="PROJECT_LEAD">
+              <Documents />
+            </ProtectedRoute>
+          } />
           <Route path="/profile" element={<Profile onLogout={handleLogout} />} />
-          <Route path="/role-management" element={<RoleManagement />} />
+          <Route path="/role-management" element={
+            <ProtectedRoute requiredRole="PROJECT_LEAD">
+              <RoleManagement />
+            </ProtectedRoute>
+          } />
           <Route path="/summaries" element={<Summaries />} />
         </Routes>
       </div>

@@ -64,3 +64,17 @@ export async function updateUserPassword(id, passwordHash) {
         }
     });
 }
+
+export async function updateUser(id, userData) {
+    return await prisma.user.update({
+        where: { id },
+        data: userData,
+        select: {
+            id: true,
+            email: true,
+            name: true,
+            role: true,
+            updatedAt: true
+        }
+    });
+}

@@ -1,4 +1,4 @@
-import { createAUser, getUsers, deleteAUser, changePassword } from "../services/userService.js";
+import { createAUser, getUsers, deleteAUser, changePassword, updateUserRole } from "../services/userService.js";
 
 export async function createUserHandler(req, res, next){
     try{
@@ -48,6 +48,25 @@ export async function changePasswordHandler(req, res, next) {
         
         res.status(200).json({
             message: 'Password changed successfully',
+            user: updatedUser
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function updateUserRoleHandler(req, res, next) {
+    try {
+        const userId = parseInt(req.params.id);
+        const { role } = req.body;
+        
+        if (!role) {
+            return res.status(400).json({ error: 'Role is required' });
+        }
+        
+        const updatedUser = await updateUserRole(userId, role);
+        res.status(200).json({
+            message: 'User role updated successfully',
             user: updatedUser
         });
     } catch (error) {
