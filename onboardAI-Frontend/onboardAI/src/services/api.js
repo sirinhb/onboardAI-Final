@@ -77,12 +77,12 @@ class ApiService {
   }
 
   // Chat methods
-  async sendChatMessage(message) {
-    return this.request('/api/v1/chat', {
-      method: 'POST',
-      body: JSON.stringify({ message }),
-    });
-  }
+  async sendChatMessage(question) {
+  return this.request('/api/v1/chat', {
+    method: 'POST',
+    body: JSON.stringify({ question }),
+  });
+}
 
   // User methods
   async changePassword(currentPassword, newPassword) {

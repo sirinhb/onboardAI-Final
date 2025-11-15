@@ -25,7 +25,8 @@ try:
             loader = PyPDFLoader(file_path)
             docs.extend(loader.load())
         else:
-            print(f"Warning: file {file_path} does not exist.")
+            if not os.path.exists(file_path):
+                print(f"Warning: file {file_path} does not exist.", file=sys.stderr)
 
     if not docs:
         print(f"I do not have access to any documents for role {role}.")
@@ -64,13 +65,18 @@ try:
 
     # --- Prompt template ---
     prompt_text = f"""
-You are a helpful assistant. Answer the user's question using ONLY the context provided. 
-If the answer is not present in the context, respond: "I do not have access to this information."
+You are a helpful assistant. Answer the user's question directly and concisely, based ONLY on the context below. 
+Do not mention that the information comes from the context. 
+If the answer is not present, respond: "I do not have access to this information."
+
 Question: {question}
+
 Context:
 {combined_text}
+
 Answer:
 """
+
     prompt_template = ChatPromptTemplate.from_messages([('system', prompt_text)])
 
     chain = (
