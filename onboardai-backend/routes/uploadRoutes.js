@@ -59,6 +59,11 @@ router.post('/', authenticate, upload.single('file'), async (req, res) => {
     roles = roles.filter(r => validRoles.includes(r));
     if (roles.length === 0) return res.status(400).json({ error: 'No valid roles provided' });
 
+    // Debug logging
+    console.log('File uploaded to:', req.file.path);
+    console.log('File exists after upload:', fs.existsSync(req.file.path));
+    console.log('File size:', req.file.size);
+
     // --- Save document metadata ---
     const document = await prisma.document.create({
       data: {
@@ -72,6 +77,8 @@ router.post('/', authenticate, upload.single('file'), async (req, res) => {
         contentText: contentText || '',
       },
     });
+
+    console.log('Document saved to database:', document.id, document.filePath);
 
     res.status(200).json({
       message: 'File uploaded successfully',

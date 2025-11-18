@@ -5,23 +5,30 @@ export async function generateSummary(role, filePaths) {
   // Ensure filePaths is an array
   if (!Array.isArray(filePaths)) filePaths = [filePaths];
 
-  return new Promise((resolve, reject) => {
-    const pythonPath = 'python'; // or 'python3'
-    const scriptPath = path.join(process.cwd(), 'rag_pipeline', 'rag_rbac_services_chroma.py');
+  // Convert relative paths to absolute paths
+  const absolutePaths = filePaths.map(filePath => {
+    if (path.isAbsolute(filePath)) return filePath;
+    return path.join(process.cwd(), filePath);
+  });
 
-    // Pass the file paths as a JSON string
-    const pyProcess = spawn(pythonPath, [scriptPath, role, JSON.stringify(filePaths)]);
+  return new Promise((resolve, reject) => {
+    const scriptPath = path.join(process.cwd(), 'rag_pipeline', 'rag_rbac_services_chroma.py');
+    const args = [scriptPath, role, JSON.stringify(absolutePaths)];
+
+    console.log('Running Python summary script with args:', args);
+
+    const pyProcess = spawn('py', args); // Use 'py' launcher on Windows
 
     let output = '';
     let errorOutput = '';
 
-    pyProcess.stdout.on('data', (data) => (output += data.toString()));
-    pyProcess.stderr.on('data', (data) => (errorOutput += data.toString()));
+    pyProcess.stdout.on('data', data => output += data.toString());
+    pyProcess.stderr.on('data', data => errorOutput += data.toString());
 
-    pyProcess.on('close', (code) => {
+    pyProcess.on('close', code => {
       if (code !== 0) {
-        console.error('PYTHON ERROR OUTPUT:\n', errorOutput);
-        reject(new Error(`Python script exited with code ${code}\n${errorOutput}`));
+        console.error('Python stderr:', errorOutput);
+        reject(new Error(`Python exited with code ${code}: ${errorOutput}`));
       } else {
         resolve(output.trim());
       }
