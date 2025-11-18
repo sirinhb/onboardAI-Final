@@ -85,6 +85,10 @@ class ApiService {
 }
 
   // User methods
+  async getCurrentUser() {
+    return this.request('/api/users/me');
+  }
+
   async changePassword(currentPassword, newPassword) {
     return this.request('/api/users/change-password', {
       method: 'PUT',
