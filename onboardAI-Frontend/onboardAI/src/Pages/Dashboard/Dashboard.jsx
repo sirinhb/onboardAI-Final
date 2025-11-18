@@ -1,20 +1,67 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ChatBotButton from "../../components/ChatBotButton";
 import SummaryGeneratorButton from "../../components/SummaryGeneratorButton";
 import ChatBot from "../../components/ChatBot";
+import apiService from "../../services/api.js";
 import "./Dashboard.css";
 
 const Dashboard = () => {
   const [isChatBotOpen, setIsChatBotOpen] = useState(false);
+  const [documents, setDocuments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showFilterModal, setShowFilterModal] = useState(false);
+  const [userInfo, setUserInfo] = useState(null);
+  const [filters, setFilters] = useState({
+    docType: '',
+    uploadedBy: '',
+    dateFrom: '',
+    dateTo: '',
+    sizeMin: '',
+    sizeMax: ''
+  });
+
+  useEffect(() => {
+    fetchDocuments();
+    fetchUserInfo();
+  }, []);
+
+  const fetchDocuments = async () => {
+    try {
+      const response = await apiService.getDocuments();
+      setDocuments(response.documents || []);
+    } catch (error) {
+      console.error('Failed to fetch documents:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchUserInfo = async () => {
+    try {
+      const response = await apiService.getCurrentUser();
+      setUserInfo(response);
+    } catch (error) {
+      console.error('Failed to fetch user info:', error);
+    }
+  };
 
   return (
     <div className="dashboard">
 
       <section className="top-cards">
-        <div className="card">Team Name:</div>
-        <div className="card">Total Documents:</div>
-        <div className="card">Project Leader:</div>
-        <div className="card">Assigned Role:</div>
+        <div className="card">
+          <span className="card-label">Total Documents:</span><br/>
+          <span className="card-value">{documents.length}</span>
+        </div>
+        <div className="card">
+          <span className="card-label">Project Leader:</span><br/>
+          <span className="card-value">{userInfo?.projectLead || 'Loading...'}</span>
+        </div>
+        <div className="card">
+          <span className="card-label">Assigned Role:</span><br/>
+          <span className="card-value">{userInfo?.user?.role?.replace('_', ' ') || 'Loading...'}</span>
+        </div>
       </section>
 
       <div className="button-row">
@@ -25,8 +72,14 @@ const Dashboard = () => {
       <section className="document-library">
         <div className="library-header">
           <h3>Document Library:</h3>
-          <input type="text" placeholder="Search" />
-          <button>Filter</button>
+          <input 
+            type="text" 
+            placeholder="Search documents..." 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <button onClick={() => setSearchTerm('')}>Clear</button>
+          <button onClick={() => setShowFilterModal(true)}>Filter</button>
         </div>
         <table>
           <thead>
@@ -40,19 +93,149 @@ const Dashboard = () => {
             </tr>
           </thead>
           <tbody>
-            <tr><td colSpan="6">No documents yet...</td></tr>
+            {loading ? (
+              <tr><td colSpan="6">Loading documents...</td></tr>
+            ) : documents.filter(doc => {
+              const searchLower = searchTerm.toLowerCase();
+              const fileName = (doc.originalName || doc.fileName).toLowerCase();
+              const uploaderName = (doc.uploadedBy?.name || '').toLowerCase();
+              const docType = (doc.originalName?.split('.').pop() || '').toLowerCase();
+              const docSize = parseInt(doc.fileSize) / 1024;
+              const docDate = new Date(doc.createdAt);
+              
+              // Search filter
+              const matchesSearch = fileName.includes(searchLower) || uploaderName.includes(searchLower);
+              
+              // Column filters
+              const matchesType = !filters.docType || docType.includes(filters.docType.toLowerCase());
+              const matchesUploader = !filters.uploadedBy || uploaderName.includes(filters.uploadedBy.toLowerCase());
+              const matchesDateFrom = !filters.dateFrom || docDate >= new Date(filters.dateFrom);
+              const matchesDateTo = !filters.dateTo || docDate <= new Date(filters.dateTo);
+              const matchesSizeMin = !filters.sizeMin || docSize >= parseFloat(filters.sizeMin);
+              const matchesSizeMax = !filters.sizeMax || docSize <= parseFloat(filters.sizeMax);
+              
+              return matchesSearch && matchesType && matchesUploader && matchesDateFrom && matchesDateTo && matchesSizeMin && matchesSizeMax;
+            }).length === 0 ? (
+              <tr><td colSpan="6">{searchTerm ? `No documents found matching "${searchTerm}"` : 'No documents available for your role...'}</td></tr>
+            ) : (
+              documents.filter(doc => {
+                const searchLower = searchTerm.toLowerCase();
+                const fileName = (doc.originalName || doc.fileName).toLowerCase();
+                const uploaderName = (doc.uploadedBy?.name || '').toLowerCase();
+                const docType = (doc.originalName?.split('.').pop() || '').toLowerCase();
+                const docSize = parseInt(doc.fileSize) / 1024;
+                const docDate = new Date(doc.createdAt);
+                
+                const matchesSearch = fileName.includes(searchLower) || uploaderName.includes(searchLower);
+                const matchesType = !filters.docType || docType.includes(filters.docType.toLowerCase());
+                const matchesUploader = !filters.uploadedBy || uploaderName.includes(filters.uploadedBy.toLowerCase());
+                const matchesDateFrom = !filters.dateFrom || docDate >= new Date(filters.dateFrom);
+                const matchesDateTo = !filters.dateTo || docDate <= new Date(filters.dateTo);
+                const matchesSizeMin = !filters.sizeMin || docSize >= parseFloat(filters.sizeMin);
+                const matchesSizeMax = !filters.sizeMax || docSize <= parseFloat(filters.sizeMax);
+                
+                return matchesSearch && matchesType && matchesUploader && matchesDateFrom && matchesDateTo && matchesSizeMin && matchesSizeMax;
+              }).map(doc => (
+                <tr key={doc.id}>
+                  <td>{doc.originalName || doc.fileName}</td>
+                  <td>{doc.uploadedBy?.name || 'Unknown'}</td>
+                  <td>{doc.originalName?.split('.').pop()?.toUpperCase() || 'Unknown'}</td>
+                  <td>{new Date(doc.createdAt).toLocaleDateString()}</td>
+                  <td>{(parseInt(doc.fileSize) / 1024).toFixed(1)} KB</td>
+                  <td>Available</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </section>
 
-      <section className="recent-activity">
-        <h3>Recent Activity:</h3>
-        <div className="activity-row">
-          <div>Ex: Name uploaded a doc</div>
-          <div>Ex: 5 hours ago</div>
+
+      {showFilterModal && (
+        <div className="modal-overlay">
+          <div className="filter-modal">
+            <h3>Filter Documents</h3>
+            <div className="filter-grid">
+              <div className="filter-group">
+                <label>Doc Type:</label>
+                <input 
+                  type="text" 
+                  placeholder="e.g. pdf, docx"
+                  value={filters.docType}
+                  onChange={(e) => setFilters({...filters, docType: e.target.value})}
+                />
+              </div>
+              <div className="filter-group">
+                <label>Uploaded By:</label>
+                <input 
+                  type="text" 
+                  placeholder="Uploader name"
+                  value={filters.uploadedBy}
+                  onChange={(e) => setFilters({...filters, uploadedBy: e.target.value})}
+                />
+              </div>
+              <div className="filter-group">
+                <label>Date From:</label>
+                <input 
+                  type="date"
+                  value={filters.dateFrom}
+                  onChange={(e) => setFilters({...filters, dateFrom: e.target.value})}
+                />
+              </div>
+              <div className="filter-group">
+                <label>Date To:</label>
+                <input 
+                  type="date"
+                  value={filters.dateTo}
+                  onChange={(e) => setFilters({...filters, dateTo: e.target.value})}
+                />
+              </div>
+              <div className="filter-group">
+                <label>Min Size (KB):</label>
+                <input 
+                  type="number"
+                  placeholder="0"
+                  value={filters.sizeMin}
+                  onChange={(e) => setFilters({...filters, sizeMin: e.target.value})}
+                />
+              </div>
+              <div className="filter-group">
+                <label>Max Size (KB):</label>
+                <input 
+                  type="number"
+                  placeholder="1000"
+                  value={filters.sizeMax}
+                  onChange={(e) => setFilters({...filters, sizeMax: e.target.value})}
+                />
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button 
+                onClick={() => {
+                  setFilters({
+                    docType: '',
+                    uploadedBy: '',
+                    dateFrom: '',
+                    dateTo: '',
+                    sizeMin: '',
+                    sizeMax: ''
+                  });
+                }}
+                className="clear-filters-btn"
+              >
+                Clear Filters
+              </button>
+              <button 
+                onClick={() => setShowFilterModal(false)}
+                className="apply-filters-btn"
+              >
+                Apply Filters
+              </button>
+            </div>
+          </div>
         </div>
-      </section>
-      
+      )}
+
       <ChatBot 
         isOpen={isChatBotOpen} 
         onClose={() => setIsChatBotOpen(false)} 

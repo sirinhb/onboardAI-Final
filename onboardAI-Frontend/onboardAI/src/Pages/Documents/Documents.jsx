@@ -157,7 +157,7 @@ function Documents() {
 
       <div className="documents-card">
         <div className="card-header">
-          <h2>Your Documents</h2>
+          <h2>Available Documents</h2>
           <div className="search-container">
             <input 
               type="text" 
@@ -174,16 +174,17 @@ function Documents() {
             <thead>
               <tr>
                 <th>File Name</th>
-                <th>Role</th>
+                <th>Uploaded By</th>
+                <th>Roles</th>
                 <th>Date</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredDocuments.length === 0 && searchTerm ? (
-                <tr><td colSpan="4">No documents found matching "{searchTerm}"</td></tr>
+                <tr><td colSpan="5">No documents found matching "{searchTerm}"</td></tr>
               ) : filteredDocuments.length === 0 ? (
-                <tr><td colSpan="4">No documents yet...</td></tr>
+                <tr><td colSpan="5">No documents yet...</td></tr>
               ) : (
                 filteredDocuments.map(doc => (
                   <tr key={doc.id}>
@@ -193,6 +194,7 @@ function Documents() {
                       {doc.originalName || doc.fileName}
                     </div>
                   </td>
+                  <td>{doc.uploadedBy?.name || 'Unknown'}</td>
                   <td>
                     <div className="roles-container">
                       {doc.roles.map(role => (
