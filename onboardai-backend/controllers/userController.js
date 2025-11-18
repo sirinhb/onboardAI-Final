@@ -55,6 +55,28 @@ export async function changePasswordHandler(req, res, next) {
     }
 }
 
+export async function getCurrentUserHandler(req, res, next) {
+    try {
+        // User info is already available from the authenticate middleware
+        const user = {
+            id: req.user.id,
+            email: req.user.email,
+            role: req.user.role
+        };
+        
+        // For now, return a placeholder project lead
+        // You can modify this logic based on your business requirements
+        const projectLead = "John Smith"; // Replace with actual logic
+        
+        res.status(200).json({
+            user,
+            projectLead
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
 export async function updateUserRoleHandler(req, res, next) {
     try {
         const userId = parseInt(req.params.id);
