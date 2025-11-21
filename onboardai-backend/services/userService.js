@@ -27,6 +27,12 @@ export async function getUsers(){
     return await findAllUsers();
 }
 
+export async function getProjectLead() {
+    const users = await findAllUsers();
+    const projectLead = users.find(user => user.role === 'PROJECT_LEAD');
+    return projectLead ? projectLead.name : 'No Project Lead Assigned';
+}
+
 export async function deleteAUser(id){
     const result = await deleteUser(id);
     if(result) return result; 
