@@ -68,6 +68,13 @@ class ApiService {
     });
   }
 
+  async updateDocumentRoles(documentId, roles) {
+    return this.request(`/api/documents/${documentId}/roles`, {
+      method: 'PUT',
+      body: JSON.stringify({ roles }),
+    });
+  }
+
   // Summary methods
   async generateSummary(data) {
     return this.request('/api/v1/summaries', {

@@ -57,6 +57,7 @@ export async function changePasswordHandler(req, res, next) {
 
 export async function getCurrentUserHandler(req, res, next) {
     try {
+        // User info is already available from the authenticate middleware
         const user = {
             id: req.user.id,
             email: req.user.email,

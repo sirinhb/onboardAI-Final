@@ -78,16 +78,24 @@ function Documents() {
     setShowUploadModal(true);
   };
   
-  const handleEditConfirm = () => {
+  const handleEditConfirm = async () => {
     if (editingDoc && selectedRoles.length > 0) {
-      setDocuments(documents.map(doc => 
-        doc.id === editingDoc.id 
-          ? { ...doc, roles: selectedRoles }
-          : doc
-      ));
-      setEditingDoc(null);
-      setSelectedRoles([]);
-      setShowUploadModal(false);
+      try {
+        setLoading(true);
+        await apiService.updateDocumentRoles(editingDoc.id, selectedRoles);
+        setDocuments(documents.map(doc => 
+          doc.id === editingDoc.id 
+            ? { ...doc, roles: selectedRoles }
+            : doc
+        ));
+        setEditingDoc(null);
+        setSelectedRoles([]);
+        setShowUploadModal(false);
+      } catch (error) {
+        setError('Failed to update document roles');
+      } finally {
+        setLoading(false);
+      }
     }
   };
 

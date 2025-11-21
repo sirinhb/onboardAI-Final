@@ -11,7 +11,9 @@ router.get('/', authenticate, async (req, res) => {
     
     const documents = await prisma.document.findMany({
       where: {
-        uploadedById: req.user.id
+        roles: {
+          has: req.user.role
+        }
       },
       select: {
         id: true,
@@ -19,7 +21,12 @@ router.get('/', authenticate, async (req, res) => {
         originalName: true,
         roles: true,
         createdAt: true,
-        fileSize: true
+        fileSize: true,
+        uploadedBy: {
+          select: {
+            name: true
+          }
+        }
       },
       orderBy: {
         createdAt: 'desc'
@@ -37,6 +44,40 @@ router.get('/', authenticate, async (req, res) => {
   } catch (error) {
     console.error('Error fetching documents:', error);
     res.status(500).json({ error: 'Failed to fetch documents', details: error.message });
+  }
+});
+
+router.put('/:id/roles', authenticate, async (req, res) => {
+  try {
+    const documentId = parseInt(req.params.id);
+    const { roles } = req.body;
+    
+    if (!roles || !Array.isArray(roles)) {
+      return res.status(400).json({ error: 'Roles must be an array' });
+    }
+
+    const updatedDocument = await prisma.document.update({
+      where: { id: documentId },
+      data: { roles },
+      select: {
+        id: true,
+        fileName: true,
+        originalName: true,
+        roles: true,
+        createdAt: true,
+        fileSize: true
+      }
+    });
+
+    const documentWithStringSize = {
+      ...updatedDocument,
+      fileSize: updatedDocument.fileSize.toString()
+    };
+
+    res.json({ message: 'Document roles updated successfully', document: documentWithStringSize });
+  } catch (error) {
+    console.error('Error updating document roles:', error);
+    res.status(500).json({ error: 'Failed to update document roles' });
   }
 });
 
