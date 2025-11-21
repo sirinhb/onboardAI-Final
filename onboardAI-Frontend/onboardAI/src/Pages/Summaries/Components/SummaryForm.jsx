@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import "../Summary.css";
 import apiService from "../../../services/api.js";
+import ChatBot from "../../../components/ChatBot.jsx";
+import ChatBotButton from "../../../components/ChatBotButton.jsx";
 
 export default function SummaryForm() {
   const [documents, setDocuments] = useState([]);
@@ -8,6 +10,7 @@ export default function SummaryForm() {
   const [summary, setSummary] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   useEffect(() => {
     fetchDocuments();
@@ -73,6 +76,9 @@ export default function SummaryForm() {
           <div style={{whiteSpace: 'pre-wrap'}}>{summary}</div>
         </div>
       )}
+      
+      <ChatBotButton onClick={() => setIsChatOpen(true)} />
+      <ChatBot isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
     </div>
   );
 }
