@@ -46,6 +46,11 @@ const Dashboard = () => {
     }
   };
 
+  const handleViewDocument = (doc) => {
+    const fileUrl = `http://localhost:8080/uploads/${doc.fileName}`;
+    window.open(fileUrl, '_blank');
+  };
+
   return (
     <div className="dashboard">
 
@@ -90,11 +95,12 @@ const Dashboard = () => {
               <th>Date</th>
               <th>Size</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan="6">Loading documents...</td></tr>
+              <tr><td colSpan="7">Loading documents...</td></tr>
             ) : documents.filter(doc => {
               const searchLower = searchTerm.toLowerCase();
               const fileName = (doc.originalName || doc.fileName).toLowerCase();
@@ -116,7 +122,7 @@ const Dashboard = () => {
               
               return matchesSearch && matchesType && matchesUploader && matchesDateFrom && matchesDateTo && matchesSizeMin && matchesSizeMax;
             }).length === 0 ? (
-              <tr><td colSpan="6">{searchTerm ? `No documents found matching "${searchTerm}"` : 'No documents available for your role...'}</td></tr>
+              <tr><td colSpan="7">{searchTerm ? `No documents found matching "${searchTerm}"` : 'No documents available for your role...'}</td></tr>
             ) : (
               documents.filter(doc => {
                 const searchLower = searchTerm.toLowerCase();
@@ -143,6 +149,14 @@ const Dashboard = () => {
                   <td>{new Date(doc.createdAt).toLocaleDateString()}</td>
                   <td>{(parseInt(doc.fileSize) / 1024).toFixed(1)} KB</td>
                   <td>Available</td>
+                  <td>
+                    <button 
+                      className="view-btn"
+                      onClick={() => handleViewDocument(doc)}
+                    >
+                      View
+                    </button>
+                  </td>
                 </tr>
               ))
             )}
